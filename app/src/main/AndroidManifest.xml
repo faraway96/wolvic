@@ -13,9 +13,12 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
 
-    <!-- Requested by GeckoView but not needed in VR -->
-    <uses-permission android:name="android.permission.WAKE_LOCK" tools:node="remove"/>
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" tools:node="remove"/>
+    <!-- 不要移除 WAKE_LOCK：GeckoView 在媒体“有声播放”时会无条件申请
+         "audio-playing" 唤醒锁（dom/html/HTMLMediaElement.cpp:UpdateWakeLock），
+         缺此权限会抛 SecurityException，被 JNI 桥判为未处理异常后
+         执行 MOZ_CRASH("JNI exception")，进程直接崩溃。VR 场景同样会触发。
+         FOREGROUND_SERVICE 同理：后台播放与前台服务通知需要它。
+         这两条由 GeckoView AAR 声明，此处不能再 tools:node="remove"。 -->
 
     <application
         android:name="com.igalia.wolvic.VRBrowserApplication"
